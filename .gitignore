@@ -1,7 +1,2 @@
 node_modules/
-dist/
-*.db
-*.db-*
 .DS_Store
-.svelte-kit/
-packages/ui/build/

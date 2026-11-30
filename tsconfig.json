@@ -1,9 +1,18 @@
 {
-	"files": [],
-	"references": [
-		{ "path": "packages/core" },
-		{ "path": "packages/store" },
-		{ "path": "packages/daemon" },
-		{ "path": "packages/cli" }
-	]
+	"compilerOptions": {
+		"target": "es2025",
+		"lib": ["es2025"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"types": ["node"],
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
+		"skipLibCheck": true,
+		"noEmit": true
+	},
+	"include": ["lib", "skills/*/scripts", "test", "vitest.config.ts"]
 }

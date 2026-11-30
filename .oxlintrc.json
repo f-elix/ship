@@ -7,9 +7,12 @@
 	"rules": {
 		"no-unused-vars": [
 			"warn",
-			{ "argsIgnorePattern": "^_", "destructuredArrayIgnorePattern": "^_" }
+			{
+				"argsIgnorePattern": "^_",
+				"destructuredArrayIgnorePattern": "^_"
+			}
 		],
 		"typescript/no-explicit-any": "warn"
 	},
-	"ignorePatterns": ["dist/**", "prototypes/**"]
+	"ignorePatterns": []
 }
