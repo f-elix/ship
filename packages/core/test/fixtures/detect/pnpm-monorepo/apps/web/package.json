@@ -1,7 +1,0 @@
-{
-	"name": "web",
-	"scripts": {
-		"test": "vitest run",
-		"build": "vite build"
-	}
-}

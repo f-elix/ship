@@ -1,7 +1,1 @@
 pnpm-lock.yaml
-dist/
-packages/cli/schemas/
-prototypes/
-.svelte-kit/
-packages/ui/build/
-packages/core/test/fixtures/coderabbit/

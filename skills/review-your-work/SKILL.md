@@ -1,0 +1,18 @@
+---
+name: review-your-work
+description: Review your own changes with the code-review skill and fix findings until a review comes back clean.
+---
+
+# Review your work
+
+A loop of rounds over your own change. Each round:
+
+1. **Review.** Run the `code-review` skill in a fresh subagent, so it reviews with none of your reasoning. Hand it the target (your branch's base as `--base`, working tree included), the intent (the spec and plan paths, or the goal in a few lines when there are none) and, from round 2, the previous findings: last round's must-fix findings and nits, with ids.
+2. **Fix.** Fix every confirmed must-fix finding and nit. Keep each `tradeoff` in a list for the PR body; it is the user's decision, not a fix.
+3. **Check.** Run the project's checks with the `checks` skill until they pass.
+
+The loop ends when a round comes back **clean**: no must-fix findings or nits, every previous finding `fixed`.
+
+Stop early and report to the user when a must-fix finding comes back `unfixed` a second time, or when fixing one would contradict the spec or the plan: give the finding, its evidence and what you tried.
+
+When done, report the rounds run, the tradeoffs collected, and anything left open.
