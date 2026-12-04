@@ -20,7 +20,6 @@ describe('loadReviewers', () => {
 			'comments',
 			'contracts',
 			'data',
-			'deps',
 			'design',
 			'domain-language',
 			'error-handling',
@@ -46,11 +45,12 @@ describe('planReview', () => {
 		expect(plan.risk).toBeNull();
 		expect(plan.clefSkipped).toBe('off');
 		const byName = Object.fromEntries(plan.reviewers.map((r) => [r.name, r]));
-		expect(Object.keys(byName)).toEqual(
-			expect.arrayContaining(['security', 'spec', 'standards', 'tests'])
-		);
-		expect(byName['security']?.model).toBe('opus');
-		expect(byName['tests']?.model).toBe('sonnet');
+		expect(Object.keys(byName)).toEqual(['spec', 'standards', 'design']);
+		const topicsOf = (name: string) => byName[name]?.briefs.map((b) => b.topic);
+		expect(topicsOf('design')).toContain('security');
+		expect(topicsOf('spec')).toEqual(expect.arrayContaining(['spec', 'tests']));
+		expect(byName['design']?.model).toBe('opus');
+		expect(byName['spec']?.model).toBe('sonnet');
 		expect(
 			byName['standards']?.conventions.some((file) => file.endsWith('/typescript.md'))
 		).toBe(true);
@@ -76,9 +76,9 @@ describe('planReview', () => {
 			ask
 		});
 		expect(plan.risk).toBe('trivial');
-		const performance = plan.reviewers.find((r) => r.name === 'performance');
-		expect(performance).toMatchObject({ model: 'haiku', reasons: ['clef p=0.80'] });
-		expect(plan.reviewers.some((r) => r.name === 'data')).toBe(false);
+		const design = plan.reviewers.find((r) => r.name === 'design');
+		expect(design?.briefs.map((b) => b.topic)).toEqual(['performance']);
+		expect(design).toMatchObject({ model: 'haiku', reasons: ['performance: clef p=0.80'] });
 	});
 
 	it('adds a convention topic of the repo stack that Clef says the change touches', async () => {

@@ -1,5 +1,6 @@
 ---
 name: data
+reviewer: design
 description: Persistence (migrations, database schemas, SQL and queries, transactions, persisted file formats); data integrity and backward-compatible reads.
 triggers:
     paths:

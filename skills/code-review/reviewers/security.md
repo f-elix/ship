@@ -1,5 +1,6 @@
 ---
 name: security
+reviewer: design
 description: Authentication, authorisation, secrets, cryptography, injection (shell, SQL, HTML, path), untrusted input and unsafe deserialisation.
 model: opus
 triggers:
@@ -26,4 +27,4 @@ Look for security holes the change introduces.
 
 Trace the path: where the input comes from, that an attacker controls it, and that no layer sanitises it. A traced, reachable hole is `must-fix`. Hardening with no demonstrated path is not a finding.
 
-Out of scope: general error handling (error-handling), dependency vulnerabilities (deps), data integrity (data).
+Out of scope: general error handling (error-handling), data integrity (data).

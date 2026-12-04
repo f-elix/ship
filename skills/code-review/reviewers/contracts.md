@@ -1,5 +1,6 @@
 ---
 name: contracts
+reviewer: design
 description: Public and cross-module contracts (exported APIs, RPC and HTTP shapes, CLI flags, config and file formats, events); breaking changes and caller compatibility.
 triggers:
     paths:
@@ -25,4 +26,4 @@ Check that contracts the change touches stay coherent and compatible: exported f
 
 A traced break of a real caller is `must-fix`. An intended break the stated intent (the plan, or the PR description) calls for is not a finding unless the migration is incomplete. Naming and shape preferences are `nit`.
 
-Out of scope: data the program persists, its schemas, migrations and file formats (data), whether the contract is the right abstraction (design), package manifests' dependency lists (deps).
+Out of scope: data the program persists, its schemas, migrations and file formats (data), whether the contract is the right abstraction (design).

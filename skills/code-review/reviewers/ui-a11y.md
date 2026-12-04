@@ -1,5 +1,6 @@
 ---
 name: ui-a11y
+reviewer: standards
 description: User interface behaviour and accessibility (semantics, keyboard use, focus, labels, contrast, motion) and loading, empty and error states.
 conventions: [svelte-components, styling]
 triggers:

@@ -1,5 +1,6 @@
 ---
 name: tests
+reviewer: spec
 description: Whether changed behaviour is covered by tests, and whether the tests can fail, assert the right thing and stay deterministic.
 conventions: [testing, test-cases, references/testing]
 triggers:

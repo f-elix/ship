@@ -1,7 +1,7 @@
 ---
 name: domain-language
+reviewer: standards
 description: Names of domain concepts against the project's glossary (CONTEXT.md, ADRs, the stated intent); one name per concept, one concept per name.
-model: haiku
 triggers:
     paths:
         - '**/CONTEXT*.md'

@@ -1,6 +1,7 @@
 ---
 # Adapted from the Design reviewer of Matt Pocock's code-review skill (MIT); see ../ATTRIBUTION.md.
 name: design
+reviewer: design
 description: Ownership, module boundaries, interfaces, persistence strategy and new abstractions or services; whether a simpler structure would serve the same requirements.
 model: sonnet
 conventions: [references/software-design-philosophy, references/codebase-design, file-organization]
