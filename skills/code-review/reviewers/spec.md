@@ -1,6 +1,7 @@
 ---
 # Adapted from the Spec reviewer of Matt Pocock's code-review skill (MIT); see ../ATTRIBUTION.md.
 name: spec
+reviewer: spec
 description: Whether the change does what its stated intent (the plan, or the PR description) asks; missing, partial or wrong requirements and unrequested behaviour.
 model: sonnet
 triggers:

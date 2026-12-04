@@ -11,7 +11,7 @@ A loop of rounds over your own change. Each round:
 2. **Fix.** Fix every confirmed must-fix finding and nit. Keep each `tradeoff` in a list for the PR body; it is the user's decision, not a fix.
 3. **Check.** Run the project's checks with the `checks` skill until they pass.
 
-The loop ends when a round comes back **clean**: no must-fix findings or nits, every previous finding `fixed`.
+The loop ends when a round comes back **clean**: no must-fix findings or nits, every previous finding `fixed`. Run at most 3 rounds: after round 3, stop and report what is still open.
 
 Stop early and report to the user when a must-fix finding comes back `unfixed` a second time, or when fixing one would contradict the spec or the plan: give the finding, its evidence and what you tried.
 

@@ -1,7 +1,7 @@
 ---
 name: comments
+reviewer: standards
 description: Accuracy and value of code comments, docstrings and docs the change adds.
-model: haiku
 conventions: [comments]
 triggers:
     fileKinds: [docs]

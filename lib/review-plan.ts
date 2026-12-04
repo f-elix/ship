@@ -25,9 +25,15 @@ export const VERIFIER_BRIEF = fileURLToPath(
 	new URL('../skills/code-review/verifier.md', import.meta.url)
 );
 
-/** A reviewer brief: its frontmatter and the path of its file. */
+/** The reviewers a review runs: each reads the briefs of the topics picked for it. */
+export const REVIEWER_NAMES = ['spec', 'standards', 'design'] as const;
+export type ReviewerName = (typeof REVIEWER_NAMES)[number];
+
+/** A topic brief: its frontmatter and the path of its file. */
 export interface Reviewer {
 	readonly name: string;
+	/** The reviewer that reads this brief. */
+	readonly reviewer: ReviewerName;
 	/** One sentence of scope, which Clef reads to decide whether to add the reviewer. */
 	readonly description: string;
 	readonly triggers: Triggers;
@@ -45,6 +51,12 @@ export const loadReviewers = (dir: string = REVIEWERS_DIR): ReadonlyArray<Review
 		const description = optionalString(path, frontmatter, 'description');
 		if (description === undefined)
 			throw new MarkdownFileError(path, '`description` is missing');
+		const owner = optionalString(path, frontmatter, 'reviewer');
+		if (!(REVIEWER_NAMES as ReadonlyArray<string>).includes(owner ?? ''))
+			throw new MarkdownFileError(
+				path,
+				`\`reviewer\` must be one of ${REVIEWER_NAMES.join(', ')}`
+			);
 		const model = optionalString(path, frontmatter, 'model');
 		const conventions =
 			frontmatter['conventions'] === '*'
@@ -52,6 +64,7 @@ export const loadReviewers = (dir: string = REVIEWERS_DIR): ReadonlyArray<Review
 				: optionalStringList(path, frontmatter, 'conventions');
 		const reviewer: { -readonly [K in keyof Reviewer]: Reviewer[K] } = {
 			name,
+			reviewer: owner as ReviewerName,
 			description,
 			triggers: readTriggers(path, frontmatter['triggers']),
 			brief: path
@@ -92,10 +105,14 @@ export const RISK_QUESTION: ScoreQuestion = {
 export const riskOf = (score: number): Risk =>
 	score < TRIVIAL_SCORE ? 'trivial' : score > RISKY_SCORE ? 'risky' : 'routine';
 
-/** One reviewer to run: its brief, its model, why it was picked and what it reads. */
+const MODEL_RANK = ['haiku', 'sonnet', 'opus'];
+
+/** One reviewer to run: the topic briefs it reads, its model, why they were picked and what else it reads. */
 export interface PlannedReviewer {
-	readonly name: string;
-	readonly brief: string;
+	readonly name: ReviewerName;
+	/** The briefs of the topics picked for this reviewer; it covers only these. */
+	readonly briefs: ReadonlyArray<{ readonly topic: string; readonly path: string }>;
+	/** The highest model among its briefs'; a brief without one counts as the risk's. */
 	readonly model: string;
 	readonly reasons: ReadonlyArray<string>;
 	/** Absolute paths of the convention files it reads, base files before details. */
@@ -138,7 +155,7 @@ const probability = (answers: Record<string, ClefAnswer>, id: string): number =>
 };
 
 /**
- * Plans a review of `changes`. Reviewers whose triggers match are picked first; Clef can
+ * Plans a review of `changes`. Topic briefs whose triggers match are picked first; Clef can
  * add others and the convention topics whose triggers missed, and rates the change's risk,
  * in one call. Clef never removes a pick: without its answer, the triggers alone decide
  * and reviewers run on the routine model. A reviewer's own `model` always wins.
@@ -195,13 +212,36 @@ export const planReview = async (input: PlanInput): Promise<ReviewPlan> => {
 	return {
 		risk,
 		...('skipped' in result ? { clefSkipped: result.skipped } : {}),
-		reviewers: [...deterministic, ...added].map(({ reviewer, reasons }) => ({
-			name: reviewer.name,
-			brief: reviewer.brief,
-			model: reviewer.model ?? riskModel,
-			reasons,
-			conventions: reviewerConventionFiles(topics, reviewer.conventions, input.conventionsDir)
-		})),
+		reviewers: REVIEWER_NAMES.flatMap((name) => {
+			const picks = [...deterministic, ...added].filter(
+				({ reviewer }) => reviewer.reviewer === name
+			);
+			if (picks.length === 0) return [];
+			const model = picks
+				.map(({ reviewer }) => reviewer.model ?? riskModel)
+				.reduce((a, b) => (MODEL_RANK.indexOf(b) > MODEL_RANK.indexOf(a) ? b : a));
+			const conventions = [
+				...new Set(
+					picks.flatMap(({ reviewer }) =>
+						reviewerConventionFiles(topics, reviewer.conventions, input.conventionsDir)
+					)
+				)
+			];
+			return [
+				{
+					name,
+					briefs: picks.map(({ reviewer }) => ({
+						topic: reviewer.name,
+						path: reviewer.brief
+					})),
+					model,
+					reasons: picks.map(
+						({ reviewer, reasons }) => `${reviewer.name}: ${reasons.join(', ')}`
+					),
+					conventions
+				}
+			];
+		}),
 		topics: topics.map((topic) => topic.name),
 		verifier: { brief: VERIFIER_BRIEF, model: VERIFIER_MODEL },
 		conventionsDir: input.conventionsDir ?? CONVENTIONS_DIR

@@ -1,5 +1,6 @@
 ---
 name: performance
+reviewer: design
 description: Algorithmic cost, queries in loops, blocking I/O on hot paths, unbounded concurrency, memory growth, missing pagination and needless repeated work.
 triggers:
     addedLines:

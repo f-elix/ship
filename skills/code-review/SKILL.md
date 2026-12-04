@@ -1,11 +1,11 @@
 ---
 name: code-review
-description: Review a code change with ship's specialist reviewers (standards, spec, design, security, tests and more), picked for the change with their models, then verify every finding. Use when asked to review a branch, a commit range or local changes, or when another skill (review-your-work, review-pr) needs a review.
+description: Review a code change with ship's three reviewers (spec, standards, design), each given the topics that fit the change, then verify every finding. Use when asked to review a branch, a commit range or local changes, or when another skill (review-your-work, review-pr) needs a review.
 ---
 
 # Code review
 
-Each reviewer is a fresh subagent that sees one brief, the change and its intent, never another reviewer's output. A verifier subagent then tries to falsify every finding. You coordinate: you pick nothing by hand, add no findings of your own, and change no code.
+Each reviewer is a fresh subagent that sees its topic briefs, the change and its intent, never another reviewer's output. A verifier subagent then tries to falsify every finding. You coordinate: you pick nothing by hand, add no findings of your own, and change no code.
 
 ## Inputs
 
@@ -23,13 +23,13 @@ From the repository root, run:
 node <this skill's dir>/scripts/select-reviewers.ts --base <ref> [--head <ref>]
 ```
 
-It prints JSON: `reviewers` (each with its `brief` path, `model`, the `reasons` it was picked and the absolute paths of the `conventions` it reads), `risk`, `topics`, `verifier` and `conventionsDir`. Cloudflare Clef adds reviewers past the briefs' triggers and rates the risk that picks each model; `clefSkipped` says why it did not answer, and the plan then rests on triggers alone. An empty change exits 1: report that there is nothing to review.
+It prints JSON: `reviewers` (at most three: `spec`, `standards`, `design`, each with the `briefs` of the topics picked for it, its `model`, the `reasons` they were picked and the absolute paths of the `conventions` it reads), `risk`, `topics`, `verifier` and `conventionsDir`. A reviewer none of whose topics were picked is absent. Cloudflare Clef adds topics past the briefs' triggers and rates the risk that picks each model; `clefSkipped` says why it did not answer, and the plan then rests on triggers alone. An empty change exits 1: report that there is nothing to review.
 
 ## 2. Dispatch the reviewers
 
 Start one subagent per planned reviewer, all in parallel, each on its planned `model` and read-only. Each prompt holds, in this order:
 
-1. `You are the "<name>" reviewer of a code change. Read your brief at <brief path> and follow it.`
+1. `You are the "<name>" reviewer of a code change. Read these topic briefs and follow them: <the briefs' paths, one per line>. Cover only those topics; the others belong to other reviewers.`
 2. When `conventions` is non-empty: the list of those paths, and `Read these convention files before reviewing; a topic's details file follows its base file. A rule quoted from them counts as a written project rule, like one in AGENTS.md. Where they conflict with the repository's own written rules (AGENTS.md, CLAUDE.md, its docs), the repository wins.`
 3. The target: the exact `git diff` and `git log` commands for it, and where to read source (the checkout, or the worktree a caller made).
 4. The intent: the plan paths, or the PR's title and body quoted in full.

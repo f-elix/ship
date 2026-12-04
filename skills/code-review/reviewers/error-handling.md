@@ -1,5 +1,6 @@
 ---
 name: error-handling
+reviewer: design
 description: How failures are raised, propagated, recovered from and reported; swallowed errors, wrong fallbacks, lost causes, retries and cleanup.
 conventions: [error-handling]
 triggers:

@@ -1,6 +1,7 @@
 ---
 # Adapted from the Standards reviewer of Matt Pocock's code-review skill (MIT); see ../ATTRIBUTION.md.
 name: standards
+reviewer: standards
 description: Repository conventions and written project rules (AGENTS.md, CLAUDE.md, contributing guides), local idioms, readability and reuse of existing helpers.
 conventions: '*'
 triggers:

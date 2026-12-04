@@ -1,6 +1,6 @@
 # ship
 
-Agent skills for the coding loop (plan → implement → check → review → PR), with the few scripts that make it more reliable than a prompt alone: a reviewer selector that picks specialist reviewers and their models with [Cloudflare Clef](https://developers.cloudflare.com/workers-ai/models/clef-flash/), and a machine-wide queue that runs checks one at a time.
+Agent skills for the coding loop (plan → implement → check → review → PR), with the few scripts that make it more reliable than a prompt alone: a reviewer selector that picks the topics each of three reviewers checks, and their models with [Cloudflare Clef](https://developers.cloudflare.com/workers-ai/models/clef-flash/), and a machine-wide queue that runs checks one at a time.
 
 ## Install
 
@@ -28,13 +28,13 @@ The links follow the checkout, and the scripts resolve their files from it, so k
 
 ## Reviewer selection
 
-`skills/code-review/scripts/select-reviewers.ts --base <ref> [--head <ref>]` prints a review plan as JSON. Each reviewer brief in `skills/code-review/reviewers/` has deterministic triggers (paths, added lines, file kinds); every reviewer whose triggers match the change is picked. One Clef call then:
+`skills/code-review/scripts/select-reviewers.ts --base <ref> [--head <ref>]` prints a review plan as JSON. Each reviewer brief in `skills/code-review/reviewers/` has deterministic triggers (paths, added lines, file kinds); every topic whose triggers match the change is picked, and picked topics are grouped under the spec, standards and design reviewers. One Clef call then:
 
-- adds reviewers whose triggers missed but whose scope the change touches (probability 0.5 or more);
+- adds topics whose triggers missed but whose scope the change touches (probability 0.5 or more);
 - adds convention topics of the repo's stack whose triggers missed, the same way;
-- rates the change's risk, which picks the model of each reviewer without its own: `haiku` when trivial, `sonnet` when routine, `opus` when risky.
+- rates the change's risk, which picks the model of each topic without its own; a reviewer runs on the highest of its topics': `haiku` when trivial, `sonnet` when routine, `opus` when risky.
 
-Clef is never required. Without credentials, with `--no-clef`, or when the call fails or takes over 30 seconds, the triggers alone decide, reviewers run on `sonnet`, and the plan's `clefSkipped` says why. Clef reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (a token with the Workers AI permission) from the environment, or else `~/.ship/credentials.json`:
+Clef is never required. Without credentials, with `--no-clef`, or when the call fails or takes over 30 seconds, the triggers alone decide, reviewers run on `sonnet` (`opus` with security picked), and the plan's `clefSkipped` says why. Clef reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (a token with the Workers AI permission) from the environment, or else `~/.ship/credentials.json`:
 
 ```json
 { "cloudflare": { "accountId": "…", "apiToken": "…" } }
