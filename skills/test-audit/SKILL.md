@@ -1,6 +1,7 @@
 ---
 name: test-audit
-description: Audit a repo's existing tests against ship's test-case rules and fix or remove the ones that fail them, with one auditor subagent per slice of the suite. Use when asked to audit, prune or clean up the tests, or to hold the test suite to the conventions.
+description: Audit a repo's tests against ship's test-case rules and fix or remove the ones that fail them, one auditor subagent per slice.
+disable-model-invocation: true
 ---
 
 # Test audit

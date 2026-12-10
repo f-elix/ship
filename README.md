@@ -26,6 +26,7 @@ The links follow the checkout, and the scripts resolve their files from it, so k
 | `pr`               | Opens or updates the branch's PR with a fast-to-review body                                                             |
 | `ship-conventions` | Prints the design conventions that apply to the repo, and any other topic on demand                                     |
 | `test-audit`       | Fixes or removes the tests that fail the test-case rules, one auditor subagent per slice in turn                        |
+| `update-package`   | Updates outdated dependencies: one PR for the low-impact ones, one per impactful change, a report of what was held      |
 
 ## Reviewer selection
 
