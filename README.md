@@ -25,6 +25,7 @@ The links follow the checkout, and the scripts resolve their files from it, so k
 | `checks`           | Runs check commands through `check.ts`, the machine-wide queue                                                          |
 | `pr`               | Opens or updates the branch's PR with a fast-to-review body                                                             |
 | `ship-conventions` | Prints the design conventions that apply to the repo, and any other topic on demand                                     |
+| `test-audit`       | Removes the tests that fail the test-case rules, with one auditor subagent per slice of the suite                       |
 
 ## Reviewer selection
 
