@@ -7,7 +7,7 @@ description: Review your own changes with the code-review skill and fix findings
 
 A loop of rounds over your own change. Each round, labelled "round N of 3" in your report and in the prompt you hand to `code-review`:
 
-1. **Review.** Run the `code-review` skill in a fresh subagent, so it reviews with none of your reasoning. Run it in the foreground (with Claude's Agent tool, `run_in_background: false`) and wait for its report: when you run as a subagent yourself, ending your turn to wait ends your run, and its report never reaches you. Hand it the target (your branch's base as `--base`, working tree included), the intent (the spec and plan paths, or the goal in a few lines when there are none) and, from round 2, the previous findings: last round's must-fix findings and nits, with ids.
+1. **Review.** Run the `code-review` skill in a fresh subagent, so it reviews with none of your reasoning. Run it in the foreground and wait for its report: when you run as a subagent yourself, ending your turn to wait ends your run, and its report never reaches you. Hand it the target (your branch's base as `--base`, working tree included), the intent (the spec and plan paths, or the goal in a few lines when there are none) and, from round 2, the previous findings: last round's must-fix findings and nits, with ids.
 2. **Fix.** Fix every confirmed must-fix finding and nit. Keep each `tradeoff` in a list for the PR body; it is the user's decision, not a fix.
 3. **Check.** Run the project's checks with the `checks` skill until they pass.
 

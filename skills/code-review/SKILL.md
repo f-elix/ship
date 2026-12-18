@@ -7,7 +7,7 @@ description: Review a code change with ship's three reviewers (spec, standards, 
 
 Each reviewer is a fresh subagent that sees its topic briefs, the change and its intent, never another reviewer's output. A verifier subagent then tries to falsify every finding. You coordinate: you pick nothing by hand, add no findings of your own, and change no code.
 
-Run every subagent in the foreground and wait for its result (with Claude's Agent tool, `run_in_background: false`); never end your turn while one runs. You often run as a subagent yourself, and a subagent that ends its turn has finished: the results of background children never reach it.
+Run every subagent in the foreground and wait for its result; never end your turn while one runs. You often run as a subagent yourself, and a subagent that ends its turn has finished: the results of background children never reach it.
 
 ## Inputs
 
