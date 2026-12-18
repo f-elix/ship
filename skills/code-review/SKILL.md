@@ -7,6 +7,8 @@ description: Review a code change with ship's three reviewers (spec, standards, 
 
 Each reviewer is a fresh subagent that sees its topic briefs, the change and its intent, never another reviewer's output. A verifier subagent then tries to falsify every finding. You coordinate: you pick nothing by hand, add no findings of your own, and change no code.
 
+Run every subagent in the foreground and wait for its result; never end your turn while one runs. You often run as a subagent yourself, and a subagent that ends its turn has finished: the results of background children never reach it.
+
 ## Inputs
 
 Settle these before step 1; the caller may hand them to you:
@@ -27,7 +29,7 @@ It prints JSON: `reviewers` (at most three: `spec`, `standards`, `design`, each 
 
 ## 2. Dispatch the reviewers
 
-Start one subagent per planned reviewer, all in parallel, each on its planned `model` and read-only. Each prompt holds, in this order:
+Start one subagent per planned reviewer, all in parallel (one message with a call each, all in the foreground), each on its planned `model` and read-only. Each prompt holds, in this order:
 
 1. `You are the "<name>" reviewer of a code change. Read these topic briefs and follow them: <the briefs' paths, one per line>. Cover only those topics; the others belong to other reviewers.`
 2. When `conventions` is non-empty: the list of those paths, and `Read these convention files before reviewing; a topic's details file follows its base file. A rule quoted from them counts as a written project rule, like one in AGENTS.md. Where they conflict with the repository's own written rules (AGENTS.md, CLAUDE.md, its docs), the repository wins.`
