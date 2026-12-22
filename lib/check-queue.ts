@@ -6,11 +6,19 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 /**
  * The machine-wide queue of checks: one ticket file per waiting or running check. Every
- * check on the machine goes through it, so checks run one at a time, in arrival order,
- * whichever agent session starts them. `SHIP_CHECK_QUEUE` overrides it.
+ * check on the machine goes through it, so at most `checkLimit` run at once, started in
+ * arrival order, whichever agent session starts them. `SHIP_CHECK_QUEUE` overrides it.
  */
 export const queueDir = (env: NodeJS.ProcessEnv = process.env): string =>
 	env['SHIP_CHECK_QUEUE'] ?? join(homedir(), '.ship', 'check-queue');
+
+const DEFAULT_LIMIT = 3;
+
+/** How many checks may run at once: `SHIP_CHECK_LIMIT`, or the default when it is not a positive integer. */
+export const checkLimit = (env: NodeJS.ProcessEnv = process.env): number => {
+	const limit = Number(env['SHIP_CHECK_LIMIT']);
+	return Number.isSafeInteger(limit) && limit > 0 ? limit : DEFAULT_LIMIT;
+};
 
 /** A ticket's name: arrival time, then pid, so names sort in arrival order. */
 const ticketName = (pid: number) => `${String(Date.now()).padStart(15, '0')}-${pid}`;
@@ -66,7 +74,7 @@ export interface QueueEntry {
 	readonly cwd: string;
 }
 
-/** The queue, running check first, after removing the tickets of processes that died. */
+/** The queue, running checks first, after removing the tickets of processes that died. */
 export const listQueue = (dir: string = queueDir()): ReadonlyArray<QueueEntry> => {
 	mkdirSync(dir, { recursive: true });
 	return readdirSync(dir)
@@ -81,7 +89,7 @@ export const listQueue = (dir: string = queueDir()): ReadonlyArray<QueueEntry> =
 		});
 };
 
-/** A held place at the front of the queue; `release` lets the next check run. */
+/** A held place among the running checks; `release` lets the next check run. */
 export interface Permit {
 	readonly ticket: string;
 	readonly release: () => void;
@@ -91,23 +99,26 @@ export interface AcquireOptions {
 	readonly dir?: string;
 	readonly command: string;
 	readonly cwd: string;
-	/** Called when the number of checks ahead changes while waiting. */
-	readonly onWait?: (ahead: number) => void;
+	/** How many checks may run at once; `checkLimit()` by default. */
+	readonly limit?: number;
+	/** Called when the number of checks that must finish first changes while waiting. */
+	readonly onWait?: (blocking: number) => void;
 	readonly pollMs?: number;
 	/** Aborting stops waiting and removes the ticket. */
 	readonly signal?: AbortSignal;
 }
 
 /**
- * Takes a ticket and waits until every ticket ahead of it is gone: released, or left by a
- * process that died. The ticket is the permit: `release` removes it.
+ * Takes a ticket and waits until fewer than `limit` tickets are ahead of it; a ticket goes
+ * when it is released or its process died. The ticket is the permit: `release` removes it.
  *
- * The queue must look clear on two polls in a row. A process names its ticket from the
+ * A place must look free on two polls in a row. A process names its ticket from the
  * clock just before writing it, so a ticket ahead of ours can appear a moment after a poll
- * found none; the second poll, `pollMs` later, sees it.
+ * found a free place; the second poll, `pollMs` later, sees it.
  */
 export const acquire = async (options: AcquireOptions): Promise<Permit> => {
 	const dir = options.dir ?? queueDir();
+	const limit = options.limit ?? checkLimit();
 	mkdirSync(dir, { recursive: true });
 	const started = processStart(process.pid);
 	if (started === null) throw new Error('check: cannot read this process start time with `ps`');
@@ -120,8 +131,8 @@ export const acquire = async (options: AcquireOptions): Promise<Permit> => {
 	const ticket = ticketName(process.pid);
 	writeFileSync(join(dir, ticket), JSON.stringify(body), { flag: 'wx' });
 	const release = () => rmSync(join(dir, ticket), { force: true });
-	let lastAhead = -1;
-	let clearPolls = 0;
+	let lastBlocking = 0;
+	let freePolls = 0;
 	try {
 		for (;;) {
 			options.signal?.throwIfAborted();
@@ -132,10 +143,11 @@ export const acquire = async (options: AcquireOptions): Promise<Permit> => {
 					rmSync(join(dir, name), { force: true });
 					return false;
 				}).length;
-			clearPolls = ahead === 0 ? clearPolls + 1 : 0;
-			if (clearPolls === 2) return { ticket, release };
-			if (ahead > 0 && ahead !== lastAhead) options.onWait?.(ahead);
-			lastAhead = ahead;
+			const blocking = Math.max(0, ahead - limit + 1);
+			freePolls = blocking === 0 ? freePolls + 1 : 0;
+			if (freePolls === 2) return { ticket, release };
+			if (blocking > 0 && blocking !== lastBlocking) options.onWait?.(blocking);
+			lastBlocking = blocking;
 			// oxlint-disable-next-line no-await-in-loop -- polling waits between polls on purpose
 			await sleep(options.pollMs ?? 250, undefined, { signal: options.signal });
 		}

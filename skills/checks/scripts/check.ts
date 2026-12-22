@@ -1,16 +1,17 @@
-// Runs one check command once every check queued before it has finished, so checks on this
-// machine run one at a time. See ../SKILL.md.
+// Runs one check command once the machine-wide queue has a free place, so only a few checks
+// run at once on this machine. See ../SKILL.md.
 import { spawn } from 'node:child_process';
 import { constants } from 'node:os';
 import { parseArgs } from 'node:util';
-import { acquire, listQueue } from '../../../lib/check-queue.ts';
+import { acquire, checkLimit, listQueue } from '../../../lib/check-queue.ts';
 
 const USAGE = `Usage: node check.ts '<command>'
        node check.ts --status
 
-  '<command>'  A shell command, e.g. 'pnpm test', run in the working directory once every
-               check queued before it has finished. Its output and exit code are the command's own.
-  --status     List the queued checks, running one first.`;
+  '<command>'  A shell command, e.g. 'pnpm test', run in the working directory once fewer
+               than SHIP_CHECK_LIMIT (default 3) checks are ahead of it on this machine. Its output
+               and exit code are the command's own.
+  --status     List the queued checks, running ones first.`;
 
 const { values, positionals } = parseArgs({
 	allowPositionals: true,
@@ -26,10 +27,11 @@ if (values.help) {
 }
 if (values.status) {
 	const queue = listQueue();
+	const limit = checkLimit();
 	if (queue.length === 0) console.log('No checks queued.');
 	queue.forEach((entry, index) =>
 		console.log(
-			`${index === 0 ? 'running' : `waiting ${index}`}\tpid ${entry.pid}\t${entry.cwd}\t${entry.command}`
+			`${index < limit ? 'running' : `waiting ${index - limit + 1}`}\tpid ${entry.pid}\t${entry.cwd}\t${entry.command}`
 		)
 	);
 	process.exit(0);
@@ -57,7 +59,8 @@ const permit = await acquire({
 	command,
 	cwd: process.cwd(),
 	signal: waiting.signal,
-	onWait: (ahead) => console.error(`check: waiting for ${ahead} check(s) ahead of this one`)
+	onWait: (blocking) =>
+		console.error(`check: waiting for ${blocking} check(s) ahead of this one to finish`)
 }).catch((error: unknown) => {
 	if (stoppedBy !== null) process.exit(signalExit(stoppedBy));
 	throw error;

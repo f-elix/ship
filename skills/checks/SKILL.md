@@ -1,6 +1,6 @@
 ---
 name: checks
-description: Run a project's checks (typecheck, lint, tests, build, formatter) one at a time across every agent session on this machine. Use whenever you run a check command.
+description: Run a project's checks (typecheck, lint, tests, build, formatter) through a queue that limits how many run at once across every agent session on this machine. Use whenever you run a check command.
 ---
 
 # Checks
@@ -11,7 +11,7 @@ Run every check command through the machine-wide queue, from the directory the c
 node <this skill's dir>/scripts/check.ts '<command>'
 ```
 
-e.g. `node …/check.ts 'pnpm test'`. It waits until every check queued before it on this machine has finished, then runs the command in a shell; the output and exit code are the command's own. Checks from parallel sessions thus run in sequence instead of competing for memory. `check.ts --status` lists the queue.
+e.g. `node …/check.ts 'pnpm test'`. At most 3 checks run at once on this machine (`SHIP_CHECK_LIMIT` changes it); it waits for a free place in arrival order, then runs the command in a shell; the output and exit code are the command's own. The limit keeps parallel sessions from exhausting memory. `check.ts --status` lists the queue.
 
 Find the commands in the repository's written rules (AGENTS.md, CLAUDE.md, CONTRIBUTING.md), then its scripts (`package.json`, `Makefile`, `justfile`, CI workflows). Prefer one aggregate command (`pnpm check`) when the repo has one. Run the formatter in write mode on the changed files, then the checks.
 

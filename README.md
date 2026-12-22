@@ -1,6 +1,6 @@
 # ship
 
-Agent skills for the coding loop (plan → implement → check → review → PR), with the few scripts that make it more reliable than a prompt alone: a reviewer selector that picks the topics each of three reviewers checks, and their models with [Cloudflare Clef](https://developers.cloudflare.com/workers-ai/models/clef-flash/), and a machine-wide queue that runs checks one at a time.
+Agent skills for the coding loop (plan → implement → check → review → PR), with the few scripts that make it more reliable than a prompt alone: a reviewer selector that picks the topics each of three reviewers checks, and their models with [Cloudflare Clef](https://developers.cloudflare.com/workers-ai/models/clef-flash/), and a machine-wide queue that limits how many checks run at once.
 
 ## Install
 
@@ -44,7 +44,7 @@ Clef is never required. Without credentials, with `--no-clef`, or when the call 
 
 ## Check queue
 
-`skills/checks/scripts/check.ts '<command>'` runs the command once every check queued before it, from any session on the machine, has finished. Each waiting or running check holds a ticket file in `~/.ship/check-queue` (`SHIP_CHECK_QUEUE` overrides it), named by arrival time; a check runs when no live ticket is ahead of its own. A ticket whose process died is removed by the next check that sees it. `check.ts --status` lists the queue.
+`skills/checks/scripts/check.ts '<command>'` runs the command once a place is free: at most 3 checks run at once across all sessions on the machine (`SHIP_CHECK_LIMIT` changes it). Each waiting or running check holds a ticket file in `~/.ship/check-queue` (`SHIP_CHECK_QUEUE` overrides it), named by arrival time; a check runs when fewer live tickets than the limit are ahead of its own. A ticket whose process died is removed by the next check that sees it. `check.ts --status` lists the queue.
 
 ## Conventions
 
