@@ -24,7 +24,7 @@ An Effect handed to a runner may require only the services the runner provides. 
 
 A domain module exposes its capabilities as `Context.Service`s. A service lives in a file named for its capability (`catalog.ts`, `notifications.ts`). The file holds, in this order:
 
-1. **The interface**, `type XApi = { … }`, with the JSDoc that [comments.md](comments.md) asks for on every member. Write it first, by hand: it is the contract callers and tests rely on, and writing it before the body is where a hard-to-describe method shows the design is wrong. Every service declares one. A service that infers its API with `Effect.Success<typeof make>` gets a hand-written `XApi` whenever you touch it.
+1. **The interface**, `type XApi = { … }`, with the JSDoc that [comments.md](comments.md) asks for on its members. Write it first, by hand: it is the contract callers and tests rely on, and writing it before the body is where a hard-to-describe method shows the design is wrong. Every service declares one. A service that infers its API with `Effect.Success<typeof make>` gets a hand-written `XApi` whenever you touch it.
 2. **`make`**, an Effect that yields the services it needs and returns the implementation.
 3. **The class**, `class X extends Context.Service<X, XApi>()('X')`, with its layers as static fields: `layer` with the production dependencies, `layerTest` with the test ones. `Layer.effect(this, make)` checks `make` against `XApi`, so a method that drifts from the contract is a compile error.
 4. **`withX`** (and `withXTest`), which provides `X.layer` to an Effect. Boundaries call `withX`; tests call `withXTest`.

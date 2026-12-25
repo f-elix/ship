@@ -8,13 +8,17 @@ A comment carries what the code can't: the abstraction a caller relies on, and t
 
 ### Which symbols
 
-- Every exported symbol, except those whose contract something else defines: the entry points a framework calls by name (route handlers, loaders, config default exports), message catalogs, and generated files.
-- Every member of an exported service or interface type: the operations callers reach through it.
+Document these when their meaning goes beyond their name and type:
+
+- Exported symbols, except those whose contract is defined elsewhere: the entry points a framework calls by name (route handlers, loaders, config default exports), message catalogs, and generated files.
+- The members of an exported service or interface type: the operations callers reach through it.
 - The public methods and properties of an exported class.
-- The fields of an exported object type whose meaning goes beyond their name and type.
+- The fields of an exported object type.
 - Private code, when maintaining it safely depends on a purpose, invariant, domain rule, side effect or trade-off that isn't visible.
 
-In review, check the symbols a diff adds, and the existing ones whose signature or behaviour it changes. An undocumented export the diff doesn't touch is not a finding.
+In review, check the symbols a diff adds, and the existing ones whose signature or behaviour it changes. An undocumented export the diff doesn't touch is not a finding, and neither is one whose name and type say it all.
+
+A comment that documents a function is JSDoc, `/** … */`, whether the function is exported, internal or nested, so editors show it at every call. `//` is for comments on the code inside a body.
 
 ### What they say
 
@@ -22,14 +26,23 @@ Write from the caller's side: what the symbol does and what the caller can count
 
 When the comment has to be long to be complete, the interface is too complex. Fix the design rather than shortening the comment.
 
-Document a symbol once, at its original declaration. Re-exports rely on it.
+Document a symbol once, at its original declaration. Re-exports rely on it, and so does a type derived from a documented schema.
+
+An Effect's type already carries its errors and its requirements, so the comment lists neither. When what triggers a failure would surprise the caller, state the rule instead of the error.
+
+```ts
+// ❌ Sets an order's status. Fails with `NotFoundError` when it was refunded or deleted.
+//    Reads and writes through the `Database`.
+// ✅ Sets an order's status. A refunded order's status can't change.
+readonly setStatus: (id: number, status: Status) => Effect.Effect<void, NotFoundError, Database>;
+```
 
 ### Tags
 
 Add a tag only when it tells the caller something the signature doesn't:
 
 - `@param` for a constraint, unit or meaning the type can't carry (cents or dollars, a vendor's id or ours).
-- `@returns` for what the value means, and which expected failures it can end in and when.
+- `@returns` for what the value means, and which expected failures it can end in and when, unless its type is an Effect.
 - `@throws` for an error the code throws, or a promise rejects with, by design and a caller is expected to handle. A failure the return type already carries belongs in `@returns`.
 
 ```ts
@@ -78,7 +91,7 @@ If one of these works, do that instead. It removes the question rather than answ
 
 ### Where it isn't
 
-- Restating the line below it.
+- Restating the line below it, or the types.
 - Narrating what a function does when the name already says it.
 - Teaching the language, the framework or a library: assume a competent reader.
 - Section banners in ordinary source files.
@@ -131,7 +144,8 @@ An implementation comment sits at a higher level than the code: what a block ach
 
 ## Editing comments that are already there
 
-- **Accurate**: leave it alone.
+- **Accurate, needed and clear**: leave it alone.
+- **Accurate but hard to read or too long**: rewrite it.
 - **Now wrong**: fix it to the rules above.
 - **Now pointless**: delete it.
 - **Carries an issue number or history**: strip it while you're there.
