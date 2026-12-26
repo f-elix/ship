@@ -197,6 +197,39 @@ const user = users.find((u) => u.id === targetId);
 if (!user) throw new Error('User not found');
 ```
 
+## Avoid nested `if`s
+
+Don't put an `if` inside another `if`. The reader has to hold every outer condition to know when the inner line runs. Nesting is also a clue that the logic itself needs work, so look for a simpler shape before you flatten it:
+
+- Several branches give the same result: merge their conditions into one, with a name.
+- The branches pick a value from a kind or status: use a lookup object or a `switch`.
+- The outer condition rules out a case: handle it first and return early.
+- The inner decision stands on its own: move it into a function named for what it decides.
+
+Don't flatten by joining unrelated conditions into one long `&&`, or by nesting ternaries: the logic is just as hard to follow.
+
+```typescript
+// ❌ Bad: three levels to find out who pays for shipping
+function shippingCost(order: Order) {
+	if (order.items.length > 0) {
+		if (!order.isMember) {
+			if (order.total < 50) {
+				return 8;
+			}
+		}
+	}
+
+	return 0;
+}
+
+// ✅ Good: the branches were one rule
+function shippingCost(order: Order) {
+	const shipsFree = order.items.length === 0 || order.isMember || order.total >= 50;
+
+	return shipsFree ? 0 : 8;
+}
+```
+
 ## Narrow scope
 
 Make every variable visible to as few lines as possible. Declare it right before its first use, with its final value. Build that value in one expression when you can: a reader shouldn't have to track a variable across lines that don't touch it.
