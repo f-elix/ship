@@ -1,0 +1,112 @@
+---
+name: naming
+description: How values, fields, functions and booleans are named, so that a name says what the thing is without its declaration or a comment.
+stack: [typescript]
+triggers:
+    fileKinds: [source, test]
+---
+
+# Naming
+
+Name things for what they are. A reader who lands in the middle of a function should know what each name holds without looking up its declaration. Obvious beats short, and it beats clever.
+
+## Values take the name of their type
+
+Name a value after its type, or after its term in the project's glossary. A synonym makes the reader check whether it is the same thing.
+
+When several values of one type are in scope, add what tells them apart: `currentPause`, `newPlanPrice`.
+
+A name can drop part of its type when only one kind of thing could be meant there: `kind: NotificationKind` inside the notifications module.
+
+```ts
+// ❌ Bad: a synonym, and an adjective with no noun
+const movePayment = (away: PauseDays, pending: PlanSwitch | null) => …
+
+// ✅ Good
+const movePayment = (pauseDays: PauseDays, pendingPlanSwitch: PlanSwitch | null) => …
+```
+
+## Every name has its noun
+
+An adjective, participle, preposition or verb describes a thing without saying which: `moved`, `pending`, `next`, `current`, `latest`, `read`, `from`. Add the noun: `movedPayment`, `nextPlan`, `latestInvoice`.
+
+## Fields make sense once destructured
+
+A field is often read away from its object, so its name has to say what it belongs to.
+
+```ts
+// ❌ Bad: `const { end, from, to } = …` says nothing
+type PlanTimes = { readonly end: number };
+type MovedPayment = { readonly from: number; readonly to: number };
+
+// ✅ Good
+type PlanTimes = { readonly lastPhaseEnd: number };
+type MovedPayment = { readonly originalDueTime: number; readonly newDueTime: number };
+```
+
+`start` and `end` are fine on a plain range, such as a `DayRange`.
+
+## Functions start with a verb
+
+The verb says what the function does. Use the same one for the same job:
+
+| The function                                  | Verb                                 | Example                           |
+| --------------------------------------------- | ------------------------------------ | --------------------------------- |
+| makes a request                               | `fetch`                              | `fetchPlans(subscription)`        |
+| searches or picks, and may find nothing       | `find`                               | `findStripePause(schedule, now)`  |
+| assembles a new object                        | `build`                              | `buildMembership(plan, state)`    |
+| calculates                                    | `count`, `add`, `calculate`          | `countPauseDays(pauseDays)`       |
+| converts or cleans up                         | `to`, `parse`, `format`, `normalize` | `toUnixSeconds(localDateTime)`    |
+| changes something                             | the change itself                    | `movePayment(payment, pauseDays)` |
+| only reads something its argument already has | none: `xOf(y)`, below                | `scheduleOf(subscription)`        |
+
+The verb also leaves the noun free for the result: `const movedPayment = movePayment(…)`.
+
+### `xOf(y)` only reads
+
+Use `xOf(y)` when all four are true:
+
+1. It takes one argument. An answer that also depends on `now` or another value is a calculation or a search.
+2. It only looks something up, including unwrapping it or returning `null` when it is missing. It makes no request, returns no Effect or Promise, and builds nothing new.
+3. `x` is exactly what comes back: `subscriptionIdOf(invoice)` when it returns the ID.
+4. It reads as "the x of y", and `y` has only one `x`.
+
+When one is false, use a verb. When all are true, keep the `Of`: a bare `scheduleEnd(schedule)` takes the name its result needs.
+
+## Booleans state a full fact
+
+A boolean reads as a statement, with a subject and a verb: `pauseMustWait`, `isPastDue`, `hasEnded`. `waits` and `current` leave the reader asking what waits, or what is current.
+
+Give each part of a compound condition such a name too:
+
+```ts
+// ✅ Good
+const scheduleIsNeeded = pauseMustWait || planSwitchChanges;
+```
+
+## One name per thing, one thing per name
+
+This holds across files. A value keeps its name through parameters, fields and destructuring: `pastDueSince: pastDue` gives one value two names. Before naming an export, search the codebase: use the name the thing already has, and pick another when the name is taken by something else.
+
+## Numbers carry their unit
+
+When a number's type doesn't give its unit, its name does: `priceCents`, `nowSeconds`, `timeoutMs`. Other types need no suffix.
+
+## A comment that explains a name belongs in the name
+
+When a comment only says what a name refers to, move its words into the name and delete it. Comments are for rules and reasons.
+
+```ts
+// ❌ Bad
+/** When the current Plan's last phase ends. */
+readonly end: number;
+
+// ✅ Good
+readonly lastPhaseEnd: number;
+```
+
+## Exceptions
+
+- The parameter of a one-line callback can be short: `(a, b) => a.start - b.start`.
+- `row`, `item`, `result` and the like are fine when only one is in scope, for a few lines.
+- Names set by a framework, a library's idiom or a vendor's API stay as they are, such as SvelteKit's `load`, Effect's `withX` helpers or Stripe's `cancel_at`. Name a value taken from them by these rules once it leaves the call.

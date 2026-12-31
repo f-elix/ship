@@ -48,4 +48,4 @@ Clef is never required. Without credentials, with `--no-clef`, or when the call 
 
 ## Conventions
 
-`conventions/` holds the programming philosophy and conventions the skills apply in any repo: one Markdown file per topic (comments, Effect, error handling, testing, TypeScript, Svelte, styling and more), plus the `software-design-philosophy`, `codebase-design` and `testing` references. A topic applies when a git-tracked `package.json` depends on its stack (or a `tsconfig.json` is tracked, for TypeScript). See `conventions/README.md`.
+`conventions/` holds the programming philosophy and conventions the skills apply in any repo: one Markdown file per topic (naming, comments, Effect, error handling, testing, TypeScript, Svelte, styling and more), plus the `software-design-philosophy`, `codebase-design` and `testing` references. A topic applies when a git-tracked `package.json` depends on its stack (or a `tsconfig.json` is tracked, for TypeScript). See `conventions/README.md`.
