@@ -230,6 +230,36 @@ function shippingCost(order: Order) {
 }
 ```
 
+## Inline trivial single-use functions
+
+A small function with one caller has to earn its name. Inline it when the reader learns nothing from the name and has to jump to the definition to follow the caller. The usual signs:
+
+- The body is as short and clear as the call: `hasIssue(issues, 'past_due')` for `issues.some(({ kind }) => kind === 'past_due')`.
+- The caller works around the result: it overrides a field the function just set, or unwraps what the function just wrapped.
+- The arguments are variables of the same names, already in scope at the call.
+- The code around the call does the same kind of thing inline.
+
+Having one caller is not enough. Keep the function when:
+
+- Its name or comment says something the code doesn't, such as a business rule, a vendor quirk or what a regex is for.
+- It keeps a long function or a component's markup readable, or inlining it would nest conditions.
+- Tests call it directly.
+- TypeScript needs it, such as a type guard.
+
+```typescript
+// ❌ Bad: the caller overrides half of what the function returns
+const periodOf = (item: Item) => ({ start: toDate(item.start), end: toDate(item.end) });
+
+const period = { ...periodOf(item), ...(movedTo !== null && { end: toDate(movedTo) }) };
+
+// ✅ Good: each field is set once
+const period = { start: toDate(item.start), end: toDate(movedTo ?? item.end) };
+
+// ✅ Good: one caller, but the name and comment explain the check
+/** iPadOS Safari says it is a Mac, so a Mac with a touch screen is an iPad. */
+const isIPad = () => navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1;
+```
+
 ## Narrow scope
 
 Make every variable visible to as few lines as possible. Declare it right before its first use, with its final value. Build that value in one expression when you can: a reader shouldn't have to track a variable across lines that don't touch it.
