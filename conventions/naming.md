@@ -26,6 +26,11 @@ const movePayment = (away: PauseDays, pending: PlanSwitch | null) => …
 const movePayment = (pauseDays: PauseDays, pendingPlanSwitch: PlanSwitch | null) => …
 ```
 
+Two kinds of value need more care, because their name is easily mistaken for something else:
+
+- **An ID ends in `Id`**: `productId`, not `product`, even when nothing else in scope is a product. A list of them is `productIds`.
+- **A repository ends in `Repository`**: `const memberRepository = yield* MemberRepository`. `members` reads as a list of Members. Any other service takes its own name in full: `const soldItems = yield* SoldItems`, not `sold`.
+
 ## Every name has its noun
 
 An adjective, participle, preposition or verb describes a thing without saying which: `moved`, `pending`, `next`, `current`, `latest`, `read`, `from`. Add the noun: `movedPayment`, `nextPlan`, `latestInvoice`.
@@ -50,15 +55,15 @@ type MovedPayment = { readonly originalDueTime: number; readonly newDueTime: num
 
 The verb says what the function does. Use the same one for the same job:
 
-| The function                                  | Verb                                 | Example                           |
-| --------------------------------------------- | ------------------------------------ | --------------------------------- |
-| makes a request                               | `fetch`                              | `fetchPlans(subscription)`        |
-| searches or picks, and may find nothing       | `find`                               | `findStripePause(schedule, now)`  |
-| assembles a new object                        | `build`                              | `buildMembership(plan, state)`    |
-| calculates                                    | `count`, `add`, `calculate`          | `countPauseDays(pauseDays)`       |
-| converts or cleans up                         | `to`, `parse`, `format`, `normalize` | `toUnixSeconds(localDateTime)`    |
-| changes something                             | the change itself                    | `movePayment(payment, pauseDays)` |
-| only reads something its argument already has | none: `xOf(y)`, below                | `scheduleOf(subscription)`        |
+| The function                                   | Verb                                 | Example                           |
+| ---------------------------------------------- | ------------------------------------ | --------------------------------- |
+| makes a request                                | `fetch`                              | `fetchPlans(subscription)`        |
+| searches or picks, and may find nothing        | `find`                               | `findStripePause(schedule, now)`  |
+| combines several inputs into a new object      | `build`                              | `buildMembership(plan, state)`    |
+| calculates                                     | `count`, `add`, `calculate`          | `countPauseDays(pauseDays)`       |
+| gives one input another shape, or cleans it up | `to`, `parse`, `format`, `normalize` | `toMember(customer)`              |
+| changes something                              | the change itself                    | `movePayment(payment, pauseDays)` |
+| only reads something its argument already has  | none: `xOf(y)`, below                | `scheduleOf(subscription)`        |
 
 The verb also leaves the noun free for the result: `const movedPayment = movePayment(…)`.
 
@@ -88,20 +93,23 @@ const scheduleIsNeeded = pauseMustWait || planSwitchChanges;
 
 This holds across files. A value keeps its name through parameters, fields and destructuring: `pastDueSince: pastDue` gives one value two names. Before naming an export, search the codebase: use the name the thing already has, and pick another when the name is taken by something else.
 
-## Numbers carry their unit
+## Amounts and durations carry their unit
 
-When a number's type doesn't give its unit, its name does: `priceCents`, `nowSeconds`, `timeoutMs`. Other types need no suffix.
+When a number is an amount or a duration and its type doesn't give the unit, its name does: `priceCents`, `timeoutMs`.
+
+A point in time goes without, and its doc comment gives the unit: `lastPhaseEnd`, `originalDueTime`. Add the unit only where the same code also handles that time in another form: `nowSeconds` beside a `now` that is a `Date`.
 
 ## A comment that explains a name belongs in the name
 
-When a comment only says what a name refers to, move its words into the name and delete it. Comments are for rules and reasons.
+When a comment only says what a name refers to, move its words into the name. Delete the comment only when the new name says everything it said: a unit, a rule, a reason or a special case stays.
 
 ```ts
 // ❌ Bad
-/** When the current Plan's last phase ends. */
+/** When the current Plan's last phase ends, in Unix seconds. */
 readonly end: number;
 
 // ✅ Good
+/** In Unix seconds. */
 readonly lastPhaseEnd: number;
 ```
 
@@ -109,4 +117,4 @@ readonly lastPhaseEnd: number;
 
 - The parameter of a one-line callback can be short: `(a, b) => a.start - b.start`.
 - `row`, `item`, `result` and the like are fine when only one is in scope, for a few lines.
-- Names set by a framework, a library's idiom or a vendor's API stay as they are, such as SvelteKit's `load`, Effect's `withX` helpers or Stripe's `cancel_at`. Name a value taken from them by these rules once it leaves the call.
+- Names set by a framework, a library's idiom or a vendor's API stay as they are, such as SvelteKit's `load` or Effect's `withX` helpers. A value read from a vendor's field can keep the field's name: `const recurring = price.recurring`.
