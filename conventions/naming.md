@@ -59,11 +59,19 @@ The verb says what the function does. Use the same one for the same job:
 | ---------------------------------------------- | ------------------------------------ | --------------------------------- |
 | makes a request                                | `fetch`                              | `fetchPlans(subscription)`        |
 | searches or picks, and may find nothing        | `find`                               | `findStripePause(schedule, now)`  |
+| reads the clock or other ambient state         | `get`                                | `getCurrentMonth()`               |
 | combines several inputs into a new object      | `build`                              | `buildMembership(plan, state)`    |
 | calculates                                     | `count`, `add`, `calculate`          | `countPauseDays(pauseDays)`       |
 | gives one input another shape, or cleans it up | `to`, `parse`, `format`, `normalize` | `toMember(customer)`              |
+| declares something, such as a kind or an error | `define`                             | `defineNotificationKind({ … })`   |
 | changes something                              | the change itself                    | `movePayment(payment, pauseDays)` |
 | only reads something its argument already has  | none: `xOf(y)`, below                | `scheduleOf(subscription)`        |
+
+A read takes the verb of the layer it is called on, so the call says how far it goes:
+
+- **A repository's read is `find…`**, whether it returns one row, a list or nothing: `memberRepository.findMembers(filter)`.
+- **A service's read is `fetch…`**: `members.fetchMember(memberId)`.
+- **A remote query is `get…`**: `getMember(memberId)`.
 
 The verb also leaves the noun free for the result: `const movedPayment = movePayment(…)`.
 
